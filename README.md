@@ -2,7 +2,7 @@
 
 ![do52pro](images/left_side.jpg)
 
-A split ergonomic keyboard with integrated DPAD, featuring RP2040 controllers and QMK firmware support.
+A split ergonomic keyboard with integrated DPAD, featuring Arduino Pro Micro (ATmega32U4) controllers and QMK firmware support.
 
 ## 📋 Table of Contents
 
@@ -18,9 +18,9 @@ A split ergonomic keyboard with integrated DPAD, featuring RP2040 controllers an
 ## 🎯 Overview
 
 The **do52pro** is a split keyboard designed by YK, featuring:
-- **68 keys** total (30 per side + 8 DPAD keys)
+- **70 key positions** total (30 per side + 5-way DPAD switch per side; the two DPAD clicks are unassigned)
 - **6×6 matrix** per side with integrated DPAD
-- **RP2040** microcontroller (Raspberry Pi Pico compatible)
+- **Arduino Pro Micro** (ATmega32U4) microcontroller on each half
 - **Soft serial** communication between halves
 - **ISO European layout** support
 
@@ -29,7 +29,7 @@ The **do52pro** is a split keyboard designed by YK, featuring:
 - ✅ Split keyboard design for ergonomic typing
 - ✅ Integrated DPAD on both sides (navigation + arrow keys)
 - ✅ QMK firmware with full customization support
-- ✅ RP2040-based (fast, modern MCU)
+- ✅ ATmega32U4 Pro Micro (Caterina bootloader)
 - ✅ ISO European layout (`< >` key support)
 - ✅ Hot-swappable keymaps
 - ✅ USB-C connectivity
@@ -37,66 +37,45 @@ The **do52pro** is a split keyboard designed by YK, featuring:
 ## 🔧 Hardware
 
 ### Microcontroller
-- **Processor**: RP2040 (Raspberry Pi Pico compatible)
-- **Bootloader**: RP2040 bootloader
-- **USB**: USB-C connector
+- **Processor**: ATmega32U4 (Arduino Pro Micro)
+- **Bootloader**: Caterina (appears as `Arduino Micro`, `2341:0037`)
+- **USB**: micro-USB on the Pro Micro
 
 ### Matrix Configuration
 - **Type**: COL2ROW (diodes on columns)
 - **Size**: 6 columns × 6 rows per side
-- **Total keys**: 68 (30 per side + 8 DPAD)
+- **Total keys**: 70 positions (30 per side + 5 DPAD per side)
 
 ### Pin Mapping
 
+Derived from `images/do52pro_schema_reversed.png`. Both halves are wired identically, but the left half's columns run in the opposite physical order (verified on hardware).
+
 #### Left Side
-| Pin Type | Pins |
-|----------|------|
-| **Rows** | GP27, GP8, GP9, GP29, GP7, GP28 (DPAD) |
-| **Cols** | GP0, GP1, GP2, GP4, GP5, GP6 |
+| Net | Pro Micro pin | AVR pin |
+|-----|---------------|---------|
+| C6..C1 (columns, matrix order) | TX(1), RX(0), SDA(2), 4, 5, 6 | D3, D2, D1, D4, C6, D7 |
+| L1..L5 (rows) | A1, 8, 9, A3, 7 | F6, B4, B5, F4, E6 |
+| D1 (DPAD common, row 5) | A2 | F5 |
 
 #### Right Side
-| Pin Type | Pins |
-|----------|------|
-| **Rows** | GP27, GP8, GP9, GP29, GP7, GP28 (DPAD) |
-| **Cols** | GP6, GP5, GP4, GP2, GP1, GP0 *(inverted)* |
+Same rows. Columns in matrix order: D7, C6, D4, D1, D2, D3.
 
 #### Communication
-- **Serial Pin**: GP3 (soft serial, 1-wire communication)
-- **DPAD Pin**: GP28 (internal pull-up)
+- **Serial Pin**: D0 (Pro Micro pin 3/SCL) via the TRRS jack, soft serial (1-wire)
+- TRRS R1 carries VCC between the halves, so only one USB cable is needed
 
-### Schematic Reference
+#### DPAD (5-way switch, scanned as matrix row 5 / 11)
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    LEFT HALF                            │
-│                                                          │
-│  Rows: GP27, GP8, GP9, GP29, GP7, GP28                  │
-│  Cols: GP0, GP1, GP2, GP4, GP5, GP6                     │
-│                                                          │
-│  ┌─────────────────────────────────────┐                │
-│  │  Matrix: 6×6 (30 keys)              │                │
-│  │  + DPAD Row (4 keys)                 │                │
-│  └─────────────────────────────────────┘                │
-│                                                          │
-│  Serial: GP3 ────────────┐                              │
-│                          │                              │
-└──────────────────────────┼──────────────────────────────┘
-                           │
-                           │ Soft Serial (1-wire)
-                           │
-┌──────────────────────────┼──────────────────────────────┐
-│                          │                    RIGHT HALF │
-│  Serial: GP3 ────────────┘                              │
-│                                                          │
-│  Rows: GP27, GP8, GP9, GP29, GP7, GP28                  │
-│  Cols: GP6, GP5, GP4, GP2, GP1, GP0 (inverted)          │
-│                                                          │
-│  ┌─────────────────────────────────────┐                │
-│  │  Matrix: 6×6 (30 keys)              │                │
-│  │  + DPAD Row (4 keys)                 │                │
-│  └─────────────────────────────────────┘                │
-└─────────────────────────────────────────────────────────┘
-```
+The switch is wired through jumpers that differ per side (see schematic).
+
+| Side | UP | LEFT | DOWN | RIGHT | CLICK |
+|------|----|------|------|-------|-------|
+| Left (row 5) | C5 | C1 | C3 | C2 | C4 |
+| Right (row 11) | C4 | C2 | C3 | C1 | C5 |
+
+#### Not implemented
+- Trackpoint (P1 in the schematic, on B1/B2)
+
 
 ## ⌨️ Layout
 
@@ -162,18 +141,18 @@ The **do52pro** is a split keyboard designed by YK, featuring:
 
 #### DPAD Left (Row 5)
 ```
-┌──────┬──────┬──────┬──────┐
-│ HOME │ PGUP │ PGDN │ END  │
-└──────┴──────┴──────┴──────┘
-   ←     ↑     ↓     →
+┌──────┬──────┬──────┬──────┬───────┐
+│ HOME │ PGUP │ PGDN │ END  │ click │
+└──────┴──────┴──────┴──────┴───────┘
+ (left)  (up)  (down) (right)  (KC_NO)
 ```
 
 #### DPAD Right (Row 11)
 ```
-┌──────┬──────┬──────┬──────┐
-│ LEFT │RIGHT │ DOWN │  UP  │
-└──────┴──────┴──────┴──────┘
-   ←     →     ↓     ↑
+┌──────┬──────┬──────┬──────┬───────┐
+│ LEFT │RIGHT │ DOWN │  UP  │ click │
+└──────┴──────┴──────┴──────┴───────┘
+                              (KC_NO)
 ```
 
 ### Matrix Positions
@@ -195,8 +174,20 @@ The **do52pro** is a split keyboard designed by YK, featuring:
 | `[4,0]` | CTRL | `[4,1]` | WIN | `[4,2]` | --- | `[4,3]` | --- |
 | `[4,4]` | ALT | `[4,5]` | SPC | `[10,0]` | SPC | `[10,1]` | ALT |
 | `[10,2]` | --- | `[10,3]` | --- | `[10,4]` | WIN | `[10,5]` | CTRL |
-| `[5,5]` | HOME | `[5,1]` | PGUP | `[5,3]` | PGDN | `[5,4]` | END |
-| `[11,1]` | LEFT | `[11,0]` | RIGHT | `[11,2]` | DOWN | `[11,3]` | UP |
+| `[5,0]` | HOME | `[5,4]` | PGUP | `[5,2]` | PGDN | `[5,1]` | END |
+| `[5,3]` | click (KC_NO) | `[11,4]` | LEFT | `[11,5]` | RIGHT | `[11,3]` | DOWN |
+| `[11,2]` | UP | `[11,1]` | click (KC_NO) | | | | |
+
+### Layer 1 (hold right Space)
+
+Tap right Space = Space. Hold it to activate layer 1; unlisted keys are transparent.
+
+| Row | Left half | Right half |
+|-----|-----------|------------|
+| 0 | `F1`-`F5` | `F6`-`F10`, `Del` |
+| 1 | Prev, Play/Pause, Next, Vol-, Vol+ | Home, PgUp, Up, PgDn, End |
+| 2 | `F11`, `F12`, Mute | Left, Down, Right (J K L), Enter |
+| 3 | `[` `]` `-` `=` `` ` `` | |
 
 ## 🔨 Building
 
@@ -204,7 +195,7 @@ The **do52pro** is a split keyboard designed by YK, featuring:
 
 - [QMK Firmware](https://github.com/qmk/qmk_firmware) installed
 - QMK CLI tools installed (`qmk setup`)
-- ARM GCC toolchain (included with QMK)
+- AVR GCC toolchain (included with QMK)
 
 ### Build Command
 
@@ -216,45 +207,41 @@ qmk compile -kb do52pro -km default
 
 The compiled firmware will be available at:
 ```
-qmk_firmware/do52pro_default.uf2
+qmk_firmware/do52pro_default.hex
 ```
 
 ### Build Options
 
 The keyboard uses the following QMK features:
-- `SERIAL_DRIVER = vendor` (RP2040 soft serial)
+- Soft serial over D0 (AVR bitbang driver, default)
 - `EXTRAKEY_ENABLE = yes` (media keys support)
 - `CONSOLE_ENABLE = no` (debugging disabled by default)
 
 ## 📤 Flashing
 
-### Method 1: UF2 Bootloader (Recommended)
+### Caterina Bootloader (Recommended)
 
-1. **Enter bootloader mode**:
-   - Hold `BOOTSEL` button on the RP2040
-   - Connect USB cable (or press reset while holding BOOTSEL)
+1. Run `qmk flash -kb do52pro -km default`. It waits for the bootloader.
+2. **Enter bootloader mode**: short `RST` to `GND` twice quickly on the Pro Micro.
+   The bootloader stays active for about 8 seconds; `qmk flash` writes the firmware and verifies it.
+3. Repeat for the other half (both halves need the same firmware).
 
-2. **Flash firmware**:
-   - The RP2040 will appear as a USB mass storage device
-   - Copy `do52pro_default.uf2` to the device
-   - The device will automatically reboot with the new firmware
-
-### Method 2: QMK Toolbox
+### QMK Toolbox
 
 1. Open QMK Toolbox
-2. Select the `.uf2` file
+2. Select `do52pro_default.hex`
 3. Put the keyboard in bootloader mode
 4. Click "Flash"
 
 ### Handedness Configuration
 
-By default, the keyboard is configured as **MASTER_LEFT** (USB connected to left half).
+This build is configured as **MASTER_RIGHT** (USB connected to the right half).
 
-To change to **MASTER_RIGHT**, edit `config.h`:
+To change to **MASTER_LEFT**, edit `config.h`:
 
 ```c
-// #define MASTER_LEFT
-#define MASTER_RIGHT
+#define MASTER_LEFT
+// #define MASTER_RIGHT
 ```
 
 Then rebuild and flash both halves.
@@ -303,7 +290,7 @@ Change these if needed to avoid conflicts.
 ### Right Half Not Working
 
 1. **Check serial connection**:
-   - Ensure GP3 is connected between both halves
+   - Ensure the TRRS cable is fully inserted (serial on D0)
    - Verify the connection is not loose
 
 2. **Check handedness**:
@@ -316,9 +303,9 @@ Change these if needed to avoid conflicts.
 
 ### DPAD Not Working
 
-1. **Check DPAD pin**:
-   - DPAD uses GP28 (row 5 for left, row 11 for right)
-   - Verify GP28 is properly connected
+1. **Check DPAD wiring**:
+   - DPAD common is F5 (row 5 for left, row 11 for right)
+   - Check the jumpers match the side (see schematic)
 
 2. **Check matrix scan**:
    - DPAD is integrated into the matrix
@@ -332,7 +319,7 @@ Change these if needed to avoid conflicts.
 
 2. **Check matrix pins**:
    - Compare your wiring with the pin mapping above
-   - Right side columns are inverted
+   - Left half columns: D3, D2, D1, D4, C6, D7; right half: D7, C6, D4, D1, D2, D3
 
 3. **Enable debug**:
    - Enable `CONSOLE_ENABLE` and `SERIAL_DEBUG`
@@ -355,7 +342,7 @@ Change these if needed to avoid conflicts.
 
 - [QMK Documentation](https://docs.qmk.fm/)
 - [QMK Discord](https://discord.gg/qmk)
-- [RP2040 Datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf)
+- [ATmega32U4 Datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf)
 
 ## 📝 License
 
@@ -369,7 +356,7 @@ See [LICENSE](LICENSE) file for details.
 ## 🙏 Acknowledgments
 
 - QMK Firmware team
-- RP2040 community
+- Arduino Pro Micro community
 - All contributors to the split keyboard ecosystem
 
 ---

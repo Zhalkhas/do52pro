@@ -70,20 +70,20 @@
 
 ### DPAD Gauche (Rangée 5)
 ```
-┌──────┬──────┬──────┬──────┐
-│ HOME │ PGUP │ PGDN │ END  │
-│ [5,5]│[5,1] │[5,3] │[5,4] │
-└──────┴──────┴──────┴──────┘
-   ←     ↑     ↓     →
+┌──────┬──────┬──────┬──────┬───────┐
+│ HOME │ PGUP │ PGDN │ END  │ click │
+│ [5,0]│[5,4] │[5,2] │[5,1] │ [5,3] │
+└──────┴──────┴──────┴──────┴───────┘
+ (gauche)(haut)(bas)(droite)(KC_NO)
 ```
 
 ### DPAD Droit (Rangée 11)
 ```
-┌──────┬──────┬──────┬──────┐
-│ LEFT │RIGHT │ DOWN │  UP  │
-│[11,1]│[11,0]│[11,2]│[11,3]│
-└──────┴──────┴──────┴──────┘
-   ←     →     ↓     ↑
+┌──────┬──────┬──────┬──────┬───────┐
+│ LEFT │RIGHT │ DOWN │  UP  │ click │
+│[11,4]│[11,5]│[11,3]│[11,2]│ [11,1]│
+└──────┴──────┴──────┴──────┴───────┘
+                              (KC_NO)
 ```
 
 ## Légende
@@ -103,15 +103,15 @@
 - **Debug** : Désactivé par défaut (`CONSOLE_ENABLE` et `SERIAL_DEBUG` commentés)
 - **Layout ISO** : Touche `< >` (KC_NUBS) utilisée à la place de CTRL sur la rangée 2, colonne 0 côté gauche
 
-## Mapping des pins
+## Mapping des pins (Arduino Pro Micro, ATmega32U4)
 
 ### Côté Gauche
-- **Rows** : GP27, GP8, GP9, GP29, GP7, GP28 (DPAD)
-- **Cols** : GP0, GP1, GP2, GP4, GP5, GP6
+- **Rows** : F6, B4, B5, F4, E6, F5 (DPAD commun)
+- **Cols** : D3, D2, D1, D4, C6, D7
 
 ### Côté Droit
-- **Rows** : GP27, GP8, GP9, GP29, GP7, GP28 (DPAD)
-- **Cols** : GP6, GP5, GP4, GP2, GP1, GP0 (inversées)
+- **Rows** : F6, B4, B5, F4, E6, F5 (DPAD commun)
+- **Cols** : D7, C6, D4, D1, D2, D3
 
 ### Communication Split
-- **Serial Pin** : GP3
+- **Serial Pin** : D0 (TRRS)

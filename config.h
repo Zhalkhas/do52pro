@@ -9,13 +9,12 @@
 
 // SERIAL_PIN est défini dans keyboard.json, pas besoin de le mettre ici
 
-// DPAD (D1)
-#define DPAD_PIN GP28
+// DPAD: commun sur F5 (ligne 5/11 de la matrice), défini dans keyboard.json
 
 // Handedness simple pour démarrer (change si besoin)
 // Si ta moitié droite est branchée en USB, passe à MASTER_RIGHT.
-#define MASTER_LEFT
-// #define MASTER_RIGHT
+// #define MASTER_LEFT
+#define MASTER_RIGHT
 
 // Désactiver les messages de débogage du transport série
 // #define SERIAL_DEBUG
